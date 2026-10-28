@@ -439,8 +439,7 @@
               <span>🕯️</span> Light a Candle of Gratitude
             </button>
           </div>
-
-          <!-- Student Farewell Guestbook -->
+<!-- Student Farewell Guestbook -->
           <div class="tribute-guestbook-wrap">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
               <div>
@@ -451,18 +450,30 @@
                   Post your personal prayer or tribute to Miss Mahnoor.
                 </p>
               </div>
-              <span style="font-size: 0.75rem; color: #fbbf24; font-weight: 800;">
-                ✨ Live Wall
-              </span>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <button id="btnAdminLogin" type="button" style="background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.4); color:#fbbf24; font-size:0.72rem; font-weight:800; padding:4px 10px; border-radius:8px; cursor:pointer;">
+                  🔑 Admin
+                </button>
+                <span style="font-size: 0.75rem; color: #fbbf24; font-weight: 800;">
+                  ✨ Live Wall
+                </span>
+              </div>
             </div>
 
             <form id="tributeGuestbookForm" class="guestbook-form">
               <input id="guestbookAuthor" type="text" placeholder="Your Name (Student)" class="guestbook-input" required>
-              <input id="guestbookMessage" type="text" placeholder="Farewell dua / tribute message to Miss Mahnoor..." class="guestbook-input" required>
+              <textarea id="guestbookMessage" placeholder="Farewell dua / tribute message to Miss Mahnoor..." class="guestbook-input" rows="3" required style="resize:none;"></textarea>
               <button type="submit" class="btn-post-tribute">
-                Post ➜
+                Post Tribute ➜
               </button>
             </form>
+
+            <div id="guestbookMessagesList" class="guestbook-messages-list">
+              <!-- Realtime Firebase posts will appear here automatically -->
+            </div>
+          </div>
+
+         
 
             <div id="guestbookMessagesList" class="guestbook-messages-list">
               <div class="guestbook-item-card" style="border-color: rgba(245, 158, 11, 0.6); background: rgba(30, 20, 45, 0.7);">
@@ -642,7 +653,9 @@
       </div>
     </div>
   </div>
-
+<!-- Firebase App (Core) & Realtime Database CDN SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

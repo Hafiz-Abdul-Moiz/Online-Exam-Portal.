@@ -1158,36 +1158,49 @@ body {
 .btn-post-tribute:hover {
   filter: brightness(1.1);
 }
-
+/* ========================================================
+   FIXING GUESTBOOK MESSAGES GRID & CARD ALIGNMENT
+   ======================================================== */
 .guestbook-messages-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 16px;
-  max-height: 280px;
-  overflow-y: auto;
-  padding-right: 6px;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  max-height: 350px !important;
+  overflow-y: auto !important;
+  padding-right: 8px !important;
+  margin-top: 16px !important;
 }
 
 .guestbook-item-card {
-  background: rgba(20, 26, 44, 0.7);
-  border: 1px solid rgba(245, 158, 11, 0.25);
-  border-radius: 12px;
-  padding: 14px;
+  background: rgba(20, 26, 44, 0.85) !important;
+  border: 1px solid rgba(245, 158, 11, 0.3) !important;
+  border-radius: 12px !important;
+  padding: 16px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  transition: all 0.3s ease;
+}
+
+.guestbook-item-card:hover {
+  border-color: rgba(245, 158, 11, 0.6) !important;
+  box-shadow: 0 4px 20px rgba(245, 158, 11, 0.15) !important;
 }
 
 .guestbook-item-author {
   font-size: 0.82rem;
   font-weight: 800;
   color: #fbbf24;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
   display: flex;
   justify-content: space-between;
+  align-items: center;
 }
 
 .guestbook-item-text {
-  font-size: 0.82rem;
-  color: #cbd5e1;
-  line-height: 1.45;
+  font-size: 0.88rem;
+  color: #e2e8f0;
+  line-height: 1.5;
+  word-break: break-word;
 }
 
 /* ========================================================
@@ -1589,4 +1602,156 @@ body {
   .creator-avatar-wrap {
     margin: 0 auto;
   }
+}
+/* ========================================================
+   UPGRADED POST BUTTON & INTERACTIVE HOVER ANIMATIONS
+   ======================================================== */
+
+/* Main Post Tribute Button Custom UI Overrides */
+.btn-post-tribute, 
+form#tributeGuestbookForm button[type="submit"],
+.btn-post-tribute-action-trigger {
+  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 50%, #d97706 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #020617 !important;
+  font-weight: 800 !important;
+  padding: 11px 26px !important;
+  border-radius: 12px !important;
+  cursor: pointer;
+  font-size: 0.88rem !important;
+  letter-spacing: 0.03em;
+  box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Post Button Hover State: Magnetic scale up & layered golden bloom shadow */
+.btn-post-tribute:hover,
+form#tributeGuestbookForm button[type="submit"]:hover {
+  transform: translateY(-2.5px) scale(1.04) !important;
+  box-shadow: 0 10px 28px rgba(245, 158, 11, 0.6), 0 0 20px rgba(251, 191, 36, 0.45) !important;
+  border-color: #ffffff !important;
+  filter: brightness(1.12);
+}
+
+/* Post Button Active Click State: Instant feedback spring compression */
+.btn-post-tribute:active,
+form#tributeGuestbookForm button[type="submit"]:active {
+  transform: translateY(0) scale(0.96) !important;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4) !important;
+}
+
+/* Realtime Message Card Cross/Delete Button Alignment & Micro-interaction */
+.btn-delete-post {
+  background: rgba(244, 63, 94, 0.08) !important;
+  border: 1px solid rgba(244, 63, 94, 0.2) !important;
+  color: #f43f5e !important;
+  cursor: pointer;
+  font-size: 0.72rem;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Delete Button Hover: Smooth background conversion to deep coral alert */
+.btn-delete-post:hover {
+  background: #f43f5e !important;
+  color: #ffffff !important;
+  border-color: #ff859b !important;
+  transform: scale(1.15) rotate(90deg);
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.55);
+}
+
+/* Interactive Altar Light Candle Button Unified Hover Tuning */
+.btn-light-candle {
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+}
+.btn-light-candle:hover {
+  transform: translateY(-2px) scale(1.02) !important;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.65), 0 0 15px rgba(254, 243, 199, 0.3) !important;
+  filter: brightness(1.08) !important;
+}
+
+/* Responsive adjustment for guestbook card wrapper */
+.guestbook-item-card {
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: postEntrySlide 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Smooth keyframes animation for real-time post entry */
+@keyframes postEntrySlide {
+  from { opacity: 0; transform: translateY(12px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* ========================================================
+   GUESTBOOK SECTION & BUTTON FIXES
+   ======================================================== */
+.tribute-interact-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+@media(min-width: 900px) {
+  .tribute-interact-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.guestbook-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.guestbook-input {
+  width: 100%;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: #ffffff;
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.btn-post-tribute {
+  width: 100%;
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+  border: none !important;
+  color: #020617 !important;
+  font-weight: 900 !important;
+  padding: 12px 18px !important;
+  border-radius: 10px !important;
+  cursor: pointer;
+  font-size: 0.92rem !important;
+  transition: all 0.2s ease;
+}
+
+.guestbook-messages-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  max-height: 320px !important;
+  overflow-y: auto !important;
+  padding-right: 6px !important;
+}
+
+.guestbook-item-card {
+  background: rgba(20, 26, 44, 0.85) !important;
+  border: 1px solid rgba(245, 158, 11, 0.3) !important;
+  border-radius: 12px !important;
+  padding: 16px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
 }

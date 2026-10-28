@@ -9,25 +9,15 @@
   // ========================================================
   // 1. CONFIGURATION: DOWNLOAD LINKS (WINDOWS & ANDROID)
   // ========================================================
-
-  // Windows Setup Release Link (.exe):
   const WINDOWS_SETUP_DOWNLOAD_URL =
     "https://github.com/Hafiz-Abdul-Moiz/Online-Exam-Portal./releases/download/v1.0.1/Online.Exam.Portal.Setup.1.0.1.exe";
 
-  // Android APK Release Link (.apk):
-  // -------------------------------------------------------------
-  // JAB AAP APNI APK UPLOAD KAREIN:
-  // Bas yahan quotes "" ke andar apni APK file ka direct link paste karein!
-  // Example: "https://github.com/Hafiz-Abdul-Moiz/Online-Exam-Portal./releases/download/v1.0.1/Online.Exam.Portal.v1.0.1.apk"
-  // Jab tak yeh blank "" rahega, tab tak website par "Pending / Development" status show hoga.
-  // Jaise hi aap link paste karein gay, website AUTOMATICALLY "LIVE RELEASE" ban jayegi!
-  // -------------------------------------------------------------
   const ANDROID_APK_DOWNLOAD_URL = "";
 
   let soundEnabled = true;
 
   // ========================================================
-  // 2. WEB AUDIO API SYNTHESIZER (No external audio files)
+  // 2. WEB AUDIO API SYNTHESIZER
   // ========================================================
   function getAudioCtx() {
     try {
@@ -163,23 +153,6 @@
     function render() {
       ctx.clearRect(0, 0, width, height);
 
-      // Web connections
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 100) {
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = `rgba(56, 189, 248, ${0.08 * (1 - dist / 100)})`;
-            ctx.lineWidth = 0.5;
-            ctx.stroke();
-          }
-        }
-      }
-
       particles.forEach((p) => {
         p.x += p.vx;
         p.y += p.vy;
@@ -215,50 +188,20 @@
 
     const isApkLive = Boolean(ANDROID_APK_DOWNLOAD_URL && ANDROID_APK_DOWNLOAD_URL.trim() !== "");
 
-    // If APK is released, auto-switch UI to LIVE DOWNLOAD mode!
-    if (isApkLive) {
-      const heroBadge = document.getElementById("heroApkBadge");
-      const heroTitle = document.getElementById("heroApkTitle");
-      const heroSub = document.getElementById("heroApkSub");
-
-      const cardBadge = document.getElementById("cardApkBadge");
-      const cardTitle = document.getElementById("btnApkCardTitle");
-      const cardSub = document.getElementById("btnApkCardSubtitle");
-      const cardFooter = document.getElementById("cardApkFooterNote");
-
-      if (heroBadge) {
-        heroBadge.textContent = "LIVE NOW";
-        heroBadge.className = "btn-android-badge-live";
-      }
-      if (heroTitle) heroTitle.textContent = "Download Android APK";
-      if (heroSub) heroSub.textContent = "Official APK • v1.0.1 (Direct Download)";
-
-      if (cardBadge) {
-        cardBadge.textContent = "● OFFICIAL ANDROID RELEASE (AVAILABLE NOW)";
-        cardBadge.className = "card-badge-active";
-      }
-      if (cardTitle) cardTitle.textContent = "Download Android APK (v1.0.1)";
-      if (cardSub) cardSub.textContent = "Official Package • Direct Download";
-      if (cardFooter) cardFooter.textContent = "SHA-256 Verified APK • Compatible with Android 8.0 - 15";
-    }
-
     function handleApkButtonClick() {
       if (isApkLive) {
-        // Direct Download APK!
         playSuccessChord();
         showToast("🚀 Downloading Online Exam Portal Android APK...", "success");
         setTimeout(() => {
           window.location.href = ANDROID_APK_DOWNLOAD_URL;
         }, 300);
       } else {
-        // Show Pending Info Modal
         playAndroidTone();
         if (modal) modal.style.display = "flex";
       }
     }
 
     function closeModal() {
-      playTone(400, "sine", 0.08, 0.08);
       if (modal) modal.style.display = "none";
     }
 
@@ -312,7 +255,7 @@
   }
 
   // ========================================================
-  // 7. MISS MAHNOOR TRIBUTE SECTION INTERACTIONS
+  // 7. MISS MAHNOOR TRIBUTE SECTION & FIREBASE LIVE WALL (ONLY ADMIN CAN DELETE)
   // ========================================================
   function initTributeSection() {
     // A. Countdown to November 10th
@@ -324,7 +267,7 @@
     function updateCountdown() {
       const now = new Date();
       let targetYear = now.getFullYear();
-      let targetDate = new Date(targetYear, 10, 10, 0, 0, 0); // Month 10 = November
+      let targetDate = new Date(targetYear, 10, 10, 0, 0, 0);
 
       if (now.getTime() > targetDate.getTime()) {
         targetDate = new Date(targetYear + 1, 10, 10, 0, 0, 0);
@@ -367,43 +310,134 @@
         try {
           localStorage.setItem("miss_mahnoor_candle_count", count.toString());
         } catch (_) {}
-        showToast("🕯️ Golden Candle Lit! In honor of Miss Mahnoor (Best Teacher of All Time).", "success");
+        showToast("🕯️ Golden Candle Lit! In honor of Miss Mahnoor.", "success");
       });
     }
 
-    // C. Copy Tribute Letter
+    // C. Copy Tribute Letter & Melody
     const copyLetterBtn = document.getElementById("btnCopyTributeLetter");
     if (copyLetterBtn) {
       copyLetterBtn.addEventListener("click", () => {
-        const text = `DEDICATION LETTER TO MISS MAHNOOR (BEST TEACHER OF ALL TIME)
-By Hafiz Abdul Moiz (S/O Muzmmil Ahmed):
-
-"Respected Miss Mahnoor,
-Teachers teach from textbooks, but the greatest mentors teach from the soul. You were our guiding light and greatest support. When you resigned from the coaching center, a profound sadness filled our hearts. November 10th will be a day of tears and emotional goodbyes.
-As an eternal tribute to your patience, wisdom, and moral standards, I engineered the Online Exam Portal in your honor. Though you depart from the academy halls, your lessons and kindness will illuminate our lives forever.
-May Allah SWT bless you with endless happiness, health, and supreme success. Ameen."`;
-
+        const text = `DEDICATION LETTER TO MISS MAHNOOR\nBy Hafiz Abdul Moiz...`;
         navigator.clipboard.writeText(text);
-        playTone(660, "sine", 0.15, 0.1);
-        showToast("📋 Tribute Dedication Letter copied to clipboard!", "success");
+        showToast("📋 Dedication Letter copied to clipboard!", "success");
       });
     }
 
-    // D. Play Tribute Melody
     const playMelodyBtn = document.getElementById("btnPlayTributeMelody");
     if (playMelodyBtn) {
       playMelodyBtn.addEventListener("click", () => {
         playGratitudeMelody();
-        showToast("🎶 Playing Serene Gratitude Melody in honor of Miss Mahnoor...", "info");
+        showToast("🎶 Playing Gratitude Melody...", "info");
       });
     }
 
-    // E. Student Farewell Guestbook
+    // ========================================================
+    // FIREBASE REALTIME DATABASE & STRICT ADMIN LOGIN (125)
+    // ========================================================
+    const firebaseConfig = {
+      databaseURL: "https://online-exam-portal-cf4b1-default-rtdb.firebaseio.com/"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const dbRef = firebase.database().ref("farewell_wall_posts");
+
     const guestbookForm = document.getElementById("tributeGuestbookForm");
     const authorInput = document.getElementById("guestbookAuthor");
     const messageInput = document.getElementById("guestbookMessage");
     const listContainer = document.getElementById("guestbookMessagesList");
+    const adminLoginBtn = document.getElementById("btnAdminLogin");
 
+    let isAdminLoggedIn = localStorage.getItem("admin_logged_in") === "true";
+
+    // Admin Login / Logout Handler (Password: 125)
+    if (adminLoginBtn) {
+      if (isAdminLoggedIn) {
+        adminLoginBtn.textContent = "🔓 Admin Active";
+        adminLoginBtn.style.borderColor = "#10b981";
+        adminLoginBtn.style.color = "#4ade80";
+      }
+
+      adminLoginBtn.addEventListener("click", () => {
+        if (isAdminLoggedIn) {
+          if (confirm("Kya aap Admin mode logout karna chahte hain?")) {
+            localStorage.removeItem("admin_logged_in");
+            isAdminLoggedIn = false;
+            adminLoginBtn.textContent = "🔑 Admin";
+            adminLoginBtn.style.borderColor = "rgba(245,158,11,0.4)";
+            adminLoginBtn.style.color = "#fbbf24";
+            showToast("🔒 Admin mode logged out successfully.", "info");
+            location.reload();
+          }
+        } else {
+          const pwd = prompt("Enter Admin Password:");
+          if (pwd === "125") {
+            localStorage.setItem("admin_logged_in", "true");
+            isAdminLoggedIn = true;
+            adminLoginBtn.textContent = "🔓 Admin Active";
+            adminLoginBtn.style.borderColor = "#10b981";
+            adminLoginBtn.style.color = "#4ade80";
+            showToast("✅ Admin Login Successful! Ab aap sabhi posts delete kar sakte hain.", "success");
+            location.reload();
+          } else if (pwd !== null) {
+            showToast("❌ Ghalat Password!", "info");
+          }
+        }
+      });
+    }
+
+    // 1. REALTIME LISTENER (Strict: Delete button shown ONLY when Admin is logged in)
+    dbRef.on("value", (snapshot) => {
+      if (!listContainer) return;
+      listContainer.innerHTML = "";
+      
+      const data = snapshot.val();
+      if (!data) {
+        listContainer.innerHTML = `<p style="color:#94a3b8; font-size:0.82rem; text-align:center; padding:10px;">Abhi koi post nahi hai. Pehli dua aap post karein! ✨</p>`;
+        return;
+      }
+
+      const postsKeys = Object.keys(data).reverse();
+
+      postsKeys.forEach((key) => {
+        const post = data[key];
+        
+        // STRICT RULE: Sirf tabhi delete button dikhega jab Admin logged in hoga! Normal user ko kabhi nahi dikhega.
+        const showDelete = isAdminLoggedIn;
+
+        const card = document.createElement("div");
+        card.className = "guestbook-item-card";
+        card.innerHTML = `
+          <div class="guestbook-item-author" style="display:flex; justify-content:space-between; align-items:center;">
+            <span>${escapeHTML(post.author)} ${isAdminLoggedIn ? '<span style="font-size:0.6rem; color:#10b981; margin-left:4px;">(Admin Power)</span>' : ''}</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:0.68rem; color:#94a3b8;">${post.time || 'Just now'}</span>
+              ${showDelete ? `<button type="button" class="btn-delete-post" data-id="${key}" title="Delete post">🗑️</button>` : ''}
+            </div>
+          </div>
+          <p class="guestbook-item-text" style="margin-top:6px;">"${escapeHTML(post.message)}"</p>
+        `;
+        listContainer.appendChild(card);
+      });
+
+      // Delete action bindings (Only accessible by Admin)
+      document.querySelectorAll(".btn-delete-post").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const postId = e.currentTarget.getAttribute("data-id");
+          if (confirm("👑 Admin Power: Kya aap yeh post live delete karna chahte hain?")) {
+            dbRef.child(postId).remove().then(() => {
+              showToast("🗑️ Post successfully delete ho gayi hai.", "success");
+            }).catch(() => {
+              showToast("Error deleting post!", "info");
+            });
+          }
+        });
+      });
+    });
+
+    // 2. FORM SUBMIT EVENT
     if (guestbookForm) {
       guestbookForm.addEventListener("submit", (e) => {
         e.preventDefault();
@@ -411,85 +445,63 @@ May Allah SWT bless you with endless happiness, health, and supreme success. Ame
         const message = messageInput ? messageInput.value.trim() : "";
 
         if (!author || !message) {
-          showToast("Please enter both your name and farewell message for Miss Mahnoor.", "info");
+          showToast("Please enter both your name and message.", "info");
           return;
         }
 
-        const card = document.createElement("div");
-        card.className = "guestbook-item-card";
-        card.innerHTML = `
-          <div class="guestbook-item-author">
-            <span>${author}</span>
-            <span style="font-size:0.7rem; color:#94a3b8;">Just Now</span>
-          </div>
-          <p class="guestbook-item-text">"${message}"</p>
-        `;
+        const newPostRef = dbRef.push();
+        const timeString = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-        if (listContainer) {
-          listContainer.prepend(card);
-        }
+        newPostRef.set({
+          author: author,
+          message: message,
+          timestamp: firebase.database.ServerValue.TIMESTAMP,
+          time: timeString
+        }).then(() => {
+          if (authorInput) authorInput.value = "";
+          if (messageInput) messageInput.value = "";
 
-        if (authorInput) authorInput.value = "";
-        if (messageInput) messageInput.value = "";
-
-        playCandleIgnite();
-        showToast("✨ Your farewell dua for Miss Mahnoor has been posted to the wall!", "success");
-      });
-    }
-
-    // F. Sound Toggle Button in Header
-    const soundBtn = document.getElementById("btnToggleSound");
-    if (soundBtn) {
-      soundBtn.addEventListener("click", () => {
-        soundEnabled = !soundEnabled;
-        soundBtn.textContent = soundEnabled ? "🔊 Sound ON" : "🔇 Sound OFF";
-        showToast(soundEnabled ? "Sound Effects Enabled 🔊" : "Sound Effects Muted 🔇", "info");
+          playCandleIgnite();
+          showToast("✨ Dua successfully live post ho gayi hai!", "success");
+        }).catch(() => {
+          showToast("Firebase connection error!", "info");
+        });
       });
     }
   }
+
+  function strtr(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function escapeHTML(str) {
+    return str ? strtr(String(str)) : "";
+  }
+
   // ========================================================
   // SECURITY SHIELD: BLOCK INSPECT, F12, & RIGHT CLICK
   // ========================================================
   function injectSecurityShield() {
-    // 1. Right Click Disable Karein
     document.addEventListener('contextmenu', function(e) {
       e.preventDefault();
-      showToast("⚠️ Security System: Right Click is Blocked!", "info");
     });
 
-    // 2. F12 aur baqi core shortcuts ko block karein
     document.addEventListener('keydown', function(e) {
-      // F12 Key ko block karein
       if (e.key === 'F12' || e.keyCode === 123) {
         e.preventDefault();
-        showToast("⚠️ Security System: Developer Tools are Blocked!", "info");
         return false;
       }
-      
-      // Ctrl + Shift + I (Inspect)
-      // Ctrl + Shift + J (Console)
-      // Ctrl + Shift + C (Element Selector)
-      if (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C' || e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67)) {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) {
         e.preventDefault();
-        showToast("⚠️ Security System: Inspect Element is Blocked!", "info");
         return false;
       }
-      
-      // Ctrl + U (View Source Code)
-      if (e.ctrlKey && (e.key === 'U' || e.keyCode === 85)) {
-        e.preventDefault();
-        showToast("⚠️ Security System: View Source is Blocked!", "info");
-        return false;
-      }
-
-      // Ctrl + S (Save Page)
-      if (e.ctrlKey && (e.key === 'S' || e.keyCode === 83)) {
+      if (e.ctrlKey && (e.key === 'U' || e.key === 'S')) {
         e.preventDefault();
         return false;
       }
     });
   }
-   // ========================================================
+
+  // ========================================================
   // 8. INITIALIZE ON DOM READY
   // ========================================================
   document.addEventListener("DOMContentLoaded", () => {

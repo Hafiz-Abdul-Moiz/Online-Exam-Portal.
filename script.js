@@ -7,12 +7,13 @@
   "use strict";
 
   // ========================================================
-  // 1. CONFIGURATION: DOWNLOAD LINKS (WINDOWS & ANDROID)
+  // 1. CONFIGURATION: OFFICIAL RELEASE DOWNLOAD LINKS
   // ========================================================
   const WINDOWS_SETUP_DOWNLOAD_URL =
     "https://github.com/Hafiz-Abdul-Moiz/Online-Exam-Portal./releases/download/v1.0.1/Online.Exam.Portal.Setup.1.0.1.exe";
 
-  const ANDROID_APK_DOWNLOAD_URL = "";
+ const ANDROID_APK_DOWNLOAD_URL =
+  "https://github.com/Hafiz-Abdul-Moiz/Online-Exam-Portal./releases/download/v1.0%2C1-mobile/Online-Exam-Portal-mobile.apk";
 
   let soundEnabled = true;
 
@@ -49,12 +50,6 @@
   function playSuccessChord() {
     [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
       setTimeout(() => playTone(freq, "triangle", 0.25, 0.14), i * 70);
-    });
-  }
-
-  function playAndroidTone() {
-    [440, 554.37, 659.25, 880].forEach((freq, i) => {
-      setTimeout(() => playTone(freq, "sine", 0.22, 0.11), i * 80);
     });
   }
 
@@ -174,69 +169,15 @@
   }
 
   // ========================================================
-  // 5. SMART ANDROID APK DOWNLOAD / MODAL CONTROLLER
-  // ========================================================
-  function initAndroidController() {
-    const modal = document.getElementById("androidPendingModal");
-    const openBtns = [
-      document.getElementById("btnOpenApkPendingModal"),
-      document.getElementById("heroApkBtn")
-    ];
-    const closeBtn = document.getElementById("btnClosePendingModal");
-    const notifyBtn = document.getElementById("btnNotifyApkRelease");
-    const emailInput = document.getElementById("inputApkEmail");
-
-    const isApkLive = Boolean(ANDROID_APK_DOWNLOAD_URL && ANDROID_APK_DOWNLOAD_URL.trim() !== "");
-
-    function handleApkButtonClick() {
-      if (isApkLive) {
-        playSuccessChord();
-        showToast("🚀 Downloading Online Exam Portal Android APK...", "success");
-        setTimeout(() => {
-          window.location.href = ANDROID_APK_DOWNLOAD_URL;
-        }, 300);
-      } else {
-        playAndroidTone();
-        if (modal) modal.style.display = "flex";
-      }
-    }
-
-    function closeModal() {
-      if (modal) modal.style.display = "none";
-    }
-
-    openBtns.forEach((btn) => {
-      if (btn) btn.addEventListener("click", handleApkButtonClick);
-    });
-
-    if (closeBtn) closeBtn.addEventListener("click", closeModal);
-
-    if (modal) {
-      modal.addEventListener("click", (e) => {
-        if (e.target === modal) closeModal();
-      });
-    }
-
-    if (notifyBtn) {
-      notifyBtn.addEventListener("click", () => {
-        const val = emailInput ? emailInput.value.trim() : "";
-        playSuccessChord();
-        showToast(
-          val ? `Thank you! VIP early alert registered for ${val}` : "Thank you! You will be notified instantly on release.",
-          "success"
-        );
-        closeModal();
-      });
-    }
-  }
-
-  // ========================================================
-  // 6. WINDOWS DOWNLOAD TRIGGER
+  // 5. WINDOWS & ANDROID DIRECT DOWNLOAD TRIGGERS
   // ========================================================
   function initDownloadTriggers() {
     const winBtn = document.getElementById("btnDownloadWindowsSetup");
     const heroWinBtn = document.getElementById("heroDownloadWinBtn");
     const navWinBtn = document.getElementById("navDownloadBtn");
+
+    const apkBtn = document.getElementById("btnDownloadApkSetup");
+    const heroApkBtn = document.getElementById("heroApkBtn");
 
     function handleWindowsDownload(e) {
       playSuccessChord();
@@ -249,13 +190,27 @@
       }
     }
 
+    function handleAndroidDownload(e) {
+      playSuccessChord();
+      showToast("🚀 Downloading Online Exam Portal Android APK (4.25 MB)...", "success");
+
+      if (ANDROID_APK_DOWNLOAD_URL && ANDROID_APK_DOWNLOAD_URL !== "#") {
+        setTimeout(() => {
+          window.location.href = ANDROID_APK_DOWNLOAD_URL;
+        }, 300);
+      }
+    }
+
     if (winBtn) winBtn.addEventListener("click", handleWindowsDownload);
     if (heroWinBtn) heroWinBtn.addEventListener("click", handleWindowsDownload);
     if (navWinBtn) navWinBtn.addEventListener("click", handleWindowsDownload);
+
+    if (apkBtn) apkBtn.addEventListener("click", handleAndroidDownload);
+    if (heroApkBtn) heroApkBtn.addEventListener("click", handleAndroidDownload);
   }
 
   // ========================================================
-  // 7. MISS MAHNOOR TRIBUTE SECTION & FIREBASE LIVE WALL (ONLY ADMIN CAN DELETE)
+  // 6. MISS MAHNOOR TRIBUTE SECTION & FIREBASE LIVE WALL (ONLY ADMIN CAN DELETE)
   // ========================================================
   function initTributeSection() {
     // A. Countdown to November 10th
@@ -339,10 +294,10 @@
       databaseURL: "https://online-exam-portal-cf4b1-default-rtdb.firebaseio.com/"
     };
 
-    if (!firebase.apps.length) {
+    if (typeof firebase !== 'undefined' && !firebase.apps.length) {
       firebase.initializeApp(firebaseConfig);
     }
-    const dbRef = firebase.database().ref("farewell_wall_posts");
+    const dbRef = (typeof firebase !== 'undefined' && firebase.database) ? firebase.database().ref("farewell_wall_posts") : null;
 
     const guestbookForm = document.getElementById("tributeGuestbookForm");
     const authorInput = document.getElementById("guestbookAuthor");
@@ -350,52 +305,107 @@
     const listContainer = document.getElementById("guestbookMessagesList");
     const adminLoginBtn = document.getElementById("btnAdminLogin");
 
+    const adminModal = document.getElementById("adminPasswordModal");
+    const adminPwdInput = document.getElementById("inputAdminPassword");
+    const adminModalSubmit = document.getElementById("btnSubmitAdminModal");
+    const adminModalCancel = document.getElementById("btnCancelAdminModal");
+    const toggleAdminPwdBtn = document.getElementById("btnToggleAdminPwd");
+
+    // Delete Modal Elements
+    const deleteModal = document.getElementById("deletePostModal");
+    const deleteAuthorEl = document.getElementById("deletePostAuthor");
+    const deleteTimeEl = document.getElementById("deletePostTime");
+    const deleteMsgEl = document.getElementById("deletePostMessage");
+    const btnCancelDeleteModal = document.getElementById("btnCancelDeleteModal");
+    const btnConfirmDeleteModal = document.getElementById("btnConfirmDeleteModal");
+    let pendingDeletePostId = null;
+
     let isAdminLoggedIn = localStorage.getItem("admin_logged_in") === "true";
 
-    // Admin Login / Logout Handler (Password: 125)
-    if (adminLoginBtn) {
+    function updateAdminBtnUI() {
+      if (!adminLoginBtn) return;
       if (isAdminLoggedIn) {
-        adminLoginBtn.textContent = "🔓 Admin Active";
+        adminLoginBtn.innerHTML = "🔓 Admin Active";
+        adminLoginBtn.style.background = "rgba(16, 185, 129, 0.2)";
         adminLoginBtn.style.borderColor = "#10b981";
         adminLoginBtn.style.color = "#4ade80";
+      } else {
+        adminLoginBtn.innerHTML = "🔑 Admin";
+        adminLoginBtn.style.background = "rgba(245, 158, 11, 0.15)";
+        adminLoginBtn.style.borderColor = "rgba(245, 158, 11, 0.4)";
+        adminLoginBtn.style.color = "#fbbf24";
       }
+    }
+    updateAdminBtnUI();
 
-      adminLoginBtn.addEventListener("click", () => {
-        if (isAdminLoggedIn) {
-          if (confirm("Kya aap Admin mode logout karna chahte hain?")) {
-            localStorage.removeItem("admin_logged_in");
-            isAdminLoggedIn = false;
-            adminLoginBtn.textContent = "🔑 Admin";
-            adminLoginBtn.style.borderColor = "rgba(245,158,11,0.4)";
-            adminLoginBtn.style.color = "#fbbf24";
-            showToast("🔒 Admin mode logged out successfully.", "info");
-            location.reload();
-          }
-        } else {
-          const pwd = prompt("Enter Admin Password:");
-          if (pwd === "125") {
-            localStorage.setItem("admin_logged_in", "true");
-            isAdminLoggedIn = true;
-            adminLoginBtn.textContent = "🔓 Admin Active";
-            adminLoginBtn.style.borderColor = "#10b981";
-            adminLoginBtn.style.color = "#4ade80";
-            showToast("✅ Admin Login Successful! Ab aap sabhi posts delete kar sakte hain.", "success");
-            location.reload();
-          } else if (pwd !== null) {
-            showToast("❌ Ghalat Password!", "info");
-          }
+    function openAdminModal() {
+      if (adminModal) {
+        adminModal.style.display = "flex";
+        if (adminPwdInput) {
+          adminPwdInput.value = "";
+          setTimeout(() => adminPwdInput.focus(), 100);
+        }
+      } else {
+        // Fallback to prompt if modal missing
+        const pwd = prompt("Enter Admin Password:");
+        verifyAdminPassword(pwd);
+      }
+    }
+
+    function closeAdminModal() {
+      if (adminModal) adminModal.style.display = "none";
+    }
+
+    if (toggleAdminPwdBtn && adminPwdInput) {
+      toggleAdminPwdBtn.addEventListener("click", () => {
+        const isPassword = adminPwdInput.type === "password";
+        adminPwdInput.type = isPassword ? "text" : "password";
+        toggleAdminPwdBtn.textContent = isPassword ? "🙈" : "👁️";
+      });
+    }
+
+    // Delete Modal Actions
+    function openDeleteModal(postId, postData) {
+      pendingDeletePostId = postId;
+      if (deleteAuthorEl) deleteAuthorEl.textContent = postData.author || "Student";
+      if (deleteTimeEl) deleteTimeEl.textContent = postData.time || "Just now";
+      if (deleteMsgEl) deleteMsgEl.textContent = `"${postData.message || ''}"`;
+      if (deleteModal) deleteModal.style.display = "flex";
+    }
+
+    function closeDeleteModal() {
+      pendingDeletePostId = null;
+      if (deleteModal) deleteModal.style.display = "none";
+    }
+
+    if (btnCancelDeleteModal) {
+      btnCancelDeleteModal.addEventListener("click", closeDeleteModal);
+    }
+
+    if (btnConfirmDeleteModal) {
+      btnConfirmDeleteModal.addEventListener("click", () => {
+        if (pendingDeletePostId && dbRef) {
+          dbRef.child(pendingDeletePostId).remove().then(() => {
+            showToast("🗑️ Post successfully live delete ho gayi hai!", "success");
+            closeDeleteModal();
+          }).catch(() => {
+            showToast("Error deleting post!", "info");
+            closeDeleteModal();
+          });
         }
       });
     }
 
-    // 1. REALTIME LISTENER (Strict: Delete button shown ONLY when Admin is logged in)
-    dbRef.on("value", (snapshot) => {
-      if (!listContainer) return;
+    let lastSnapshot = null;
+
+    function renderPosts(snapshot) {
+      if (!listContainer || !snapshot) return;
+      lastSnapshot = snapshot;
       listContainer.innerHTML = "";
       
       const data = snapshot.val();
       if (!data) {
-        listContainer.innerHTML = `<p style="color:#94a3b8; font-size:0.82rem; text-align:center; padding:10px;">Abhi koi post nahi hai. Pehli dua aap post karein! ✨</p>`;
+        listContainer.innerHTML = `<p style="color:#94a3b8; font-size:0.82rem; text-align:center; padding:12px;">Abhi koi live post nahi hai. Pehli dua aap post karein! ✨</p>`;
         return;
       }
 
@@ -403,18 +413,18 @@
 
       postsKeys.forEach((key) => {
         const post = data[key];
-        
-        // STRICT RULE: Sirf tabhi delete button dikhega jab Admin logged in hoga! Normal user ko kabhi nahi dikhega.
-        const showDelete = isAdminLoggedIn;
 
         const card = document.createElement("div");
         card.className = "guestbook-item-card";
         card.innerHTML = `
           <div class="guestbook-item-author" style="display:flex; justify-content:space-between; align-items:center;">
-            <span>${escapeHTML(post.author)} ${isAdminLoggedIn ? '<span style="font-size:0.6rem; color:#10b981; margin-left:4px;">(Admin Power)</span>' : ''}</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="color:#fbbf24; font-weight:800;">${escapeHTML(post.author)}</span>
+              ${isAdminLoggedIn ? '<span style="font-size:0.62rem; color:#4ade80; background:rgba(16,185,129,0.15); padding:1px 6px; border-radius:4px; border:1px solid rgba(16,185,129,0.3); font-weight:800;">(Admin Power)</span>' : ''}
+            </div>
             <div style="display:flex; align-items:center; gap:8px;">
               <span style="font-size:0.68rem; color:#94a3b8;">${post.time || 'Just now'}</span>
-              ${showDelete ? `<button type="button" class="btn-delete-post" data-id="${key}" title="Delete post">🗑️</button>` : ''}
+              ${isAdminLoggedIn ? `<button type="button" class="btn-delete-post" data-id="${key}" title="Delete post live">🗑️</button>` : ''}
             </div>
           </div>
           <p class="guestbook-item-text" style="margin-top:6px;">"${escapeHTML(post.message)}"</p>
@@ -422,20 +432,72 @@
         listContainer.appendChild(card);
       });
 
-      // Delete action bindings (Only accessible by Admin)
+      // Delete action bindings (Opens VVIP Delete Modal)
       document.querySelectorAll(".btn-delete-post").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           const postId = e.currentTarget.getAttribute("data-id");
-          if (confirm("👑 Admin Power: Kya aap yeh post live delete karna chahte hain?")) {
-            dbRef.child(postId).remove().then(() => {
-              showToast("🗑️ Post successfully delete ho gayi hai.", "success");
-            }).catch(() => {
-              showToast("Error deleting post!", "info");
-            });
+          if (data && data[postId]) {
+            openDeleteModal(postId, data[postId]);
           }
         });
       });
-    });
+    }
+
+    function verifyAdminPassword(pwd) {
+      if (pwd === "125") {
+        localStorage.setItem("admin_logged_in", "true");
+        isAdminLoggedIn = true;
+        updateAdminBtnUI();
+        closeAdminModal();
+        showToast("✅ Admin Login Successful! Ab aap sabhi live posts delete kar sakte hain.", "success");
+        if (lastSnapshot) renderPosts(lastSnapshot);
+      } else if (pwd !== null) {
+        showToast("❌ Incorrect Admin Password!", "info");
+      }
+    }
+
+    if (adminLoginBtn) {
+      adminLoginBtn.addEventListener("click", () => {
+        if (isAdminLoggedIn) {
+          if (confirm("Kya aap Admin mode logout karna chahte hain?")) {
+            localStorage.removeItem("admin_logged_in");
+            isAdminLoggedIn = false;
+            updateAdminBtnUI();
+            showToast("🔒 Admin mode logged out successfully.", "info");
+            location.reload();
+          }
+        } else {
+          openAdminModal();
+        }
+      });
+    }
+
+    if (adminModalCancel) {
+      adminModalCancel.addEventListener("click", closeAdminModal);
+    }
+
+    if (adminModalSubmit) {
+      adminModalSubmit.addEventListener("click", () => {
+        const val = adminPwdInput ? adminPwdInput.value.trim() : "";
+        verifyAdminPassword(val);
+      });
+    }
+
+    if (adminPwdInput) {
+      adminPwdInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          const val = adminPwdInput.value.trim();
+          verifyAdminPassword(val);
+        }
+      });
+    }
+
+    // 1. REALTIME LISTENER (Strict: Delete button shown ONLY when Admin is logged in)
+    if (dbRef) {
+      dbRef.on("value", (snapshot) => {
+        renderPosts(snapshot);
+      });
+    }
 
     // 2. FORM SUBMIT EVENT
     if (guestbookForm) {
@@ -449,23 +511,35 @@
           return;
         }
 
-        const newPostRef = dbRef.push();
-        const timeString = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        if (dbRef) {
+          const newPostRef = dbRef.push();
+          const timeString = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-        newPostRef.set({
-          author: author,
-          message: message,
-          timestamp: firebase.database.ServerValue.TIMESTAMP,
-          time: timeString
-        }).then(() => {
-          if (authorInput) authorInput.value = "";
-          if (messageInput) messageInput.value = "";
+          newPostRef.set({
+            author: author,
+            message: message,
+            timestamp: firebase.database.ServerValue.TIMESTAMP,
+            time: timeString
+          }).then(() => {
+            if (authorInput) authorInput.value = "";
+            if (messageInput) messageInput.value = "";
 
-          playCandleIgnite();
-          showToast("✨ Dua successfully live post ho gayi hai!", "success");
-        }).catch(() => {
-          showToast("Firebase connection error!", "info");
-        });
+            playCandleIgnite();
+            showToast("✨ Dua successfully live post ho gayi hai!", "success");
+          }).catch(() => {
+            showToast("Firebase connection error!", "info");
+          });
+        }
+      });
+    }
+
+    // F. Sound Toggle Button in Header
+    const soundBtn = document.getElementById("btnToggleSound");
+    if (soundBtn) {
+      soundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? "🔊 Sound ON" : "🔇 Sound OFF";
+        showToast(soundEnabled ? "Sound Effects Enabled 🔊" : "Sound Effects Muted 🔇", "info");
       });
     }
   }
@@ -502,12 +576,11 @@
   }
 
   // ========================================================
-  // 8. INITIALIZE ON DOM READY
+  // 7. INITIALIZE ON DOM READY
   // ========================================================
   document.addEventListener("DOMContentLoaded", () => {
     injectSecurityShield();
     initAmbientParticles();
-    initAndroidController();
     initDownloadTriggers();
     initTributeSection();
   });
